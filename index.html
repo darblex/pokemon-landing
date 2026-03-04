@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokédex - Your Journey Begins</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0a0f;
+            --bg-card: #12121a;
+            --primary-yellow: #fcd616;
+            --secondary-fire: #ff6b6b;
+            --tertiary-water: #4dabf7;
+            --accent-grass: #51cf66;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b0;
+            --glow-yellow: rgba(252, 214, 22, 0.6);
+            --glow-red: rgba(255, 107, 107, 0.6);
+            --glow-blue: rgba(77, 171, 247, 0.6);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* Floating Pokéballs Background */
+        .pokeball-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .pokeball {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: radial-gradient(circle at 50% 50%, #ff6b6b 0%, #ff6b6b 45%, #ffffff 45%, #ffffff 55%, #1a1a2e 55%, #1a1a2e 100%);
+            border-radius: 50%;
+            opacity: 0.15;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .pokeball::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 8px;
+            height: 8px;
+            background: #1a1a2e;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-30px) rotate(90deg); }
+            50% { transform: translateY(-15px) rotate(180deg); }
+            75% { transform: translateY(-40px) rotate(270deg); }
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 1.5rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: linear-gradient(180deg, rgba(10,10,15,0.95) 0%, transparent 100%);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 1.5rem;
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .pokeball-logo {
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle at 50% 50%, var(--secondary-fire) 0%, var(--secondary-fire) 45%, #ffffff 45%, #ffffff 55%, #1a1a2e 55%, #1a1a2e 100%);
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 0 0 20px var(--glow-red);
+            animation: pulse-glow 2s infinite;
+        }
+
+        .pokeball-logo::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 12px;
+            height: 12px;
+            background: #1a1a2e;
+            border-radius: 50%;
+            border: 3px solid #ffffff;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px var(--glow-red); }
+            50% { box-shadow: 0 0 40px var(--glow-red), 0 0 60px var(--glow-red); }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-yellow);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary-yellow);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-cta {
+            background: var(--primary-yellow);
+            color: var(--bg-dark);
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.3s;
+            box-shadow: 0 0 20px var(--glow-yellow);
+        }
+
+        .nav-cta:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px var(--glow-yellow);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-content {
+            animation: fadeInUp 1s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(3rem, 12vw, 8rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary-yellow) 0%, var(--secondary-fire) 50%, var(--tertiary-water) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 60px var(--glow-yellow);
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+            animation: glow-text 3s infinite alternate;
+        }
+
+        @keyframes glow-text {
+            from { filter: drop-shadow(0 0 20px var(--glow-yellow)); }
+            to { filter: drop-shadow(0 0 40px var(--glow-red)); }
+        }
+
+        .hero p {
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+            max-width: 600px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-yellow), #ffd93d);
+            color: var(--bg-dark);
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-decoration: none;
+            transition: all 0.3s;
+            box-shadow: 0 0 30px var(--glow-yellow);
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 0 50px var(--glow-yellow);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-primary);
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-decoration: none;
+            border: 2px solid var(--text-secondary);
+            transition: all 0.3s;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary-yellow);
+            color: var(--primary-yellow);
+            box-shadow: 0 0 20px var(--glow-yellow);
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+        }
+
+        .scroll-indicator span {
+            display: block;
+            width: 20px;
+            height: 20px;
+            border-right: 3px solid var(--text-secondary);
+            border-bottom: 3px solid var(--text-secondary);
+            transform: rotate(45deg);
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+            40% { transform: translateX(-50%) translateY(-15px); }
+            60% { transform: translateX(-50%) translateY(-7px); }
+        }
+
+        /* Features Section */
+        .features {
+            padding: 8rem 5%;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2rem, 5vw, 3rem);
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-title span {
+            color: var(--primary-yellow);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            padding: 2.5rem;
+            border-radius: 20px;
+            text-align: center;
+            transition: all 0.4s;
+            border: 1px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-yellow), var(--secondary-fire), var(--tertiary-water));
+            transform: scaleX(0);
+            transition: transform 0.4s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary-yellow);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-icon {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+
+        .feature-card h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card.electric h3 { color: var(--primary-yellow); }
+        .feature-card.fire h3 { color: var(--secondary-fire); }
+        .feature-card.water h3 { color: var(--tertiary-water); }
+
+        .feature-card p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Pokédex Section */
+        .pokedex-section {
+            padding: 8rem 5%;
+            background: linear-gradient(180deg, transparent 0%, rgba(18,18,26,0.5) 50%, transparent 100%);
+            position: relative;
+            z-index: 1;
+        }
+
+        .pokedex-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .pokemon-card {
+            background: var(--bg-card);
+            border-radius: 30px;
+            padding: 3rem;
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 3rem;
+            align-items: center;
+            border: 2px solid #2a2a3a;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pokemon-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, var(--primary-yellow), transparent);
+            animation: rotate 10s linear infinite;
+            opacity: 0.1;
+        }
+
+        @keyframes rotate {
+            to { transform: rotate(360deg); }
+        }
+
+        .pokemon-image {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .pokemon-image img {
+            width: 250px;
+            height: 250px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 30px var(--glow-yellow));
+            animation: float-pokemon 3s ease-in-out infinite;
+        }
+
+        @keyframes float-pokemon {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .pokemon-number {
+            font-family: 'Press Start 2P', cursive;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        .pokemon-info {
+            position: relative;
+            z-index: 1;
+        }
+
+        .pokemon-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .pokemon-types {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .type-badge {
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .type-electric { background: linear-gradient(135deg, #fcd616, #ffd93d); color: #1a1a2e; }
+        .type-fire { background: linear-gradient(135deg, #ff6b6b, #ff8e8e); color: #1a1a2e; }
+        .type-water { background: linear-gradient(135deg, #4dabf7, #74c0fc); color: #1a1a2e; }
+        .type-grass { background: linear-gradient(135deg, #51cf66, #69db7c); color: #1a1a2e; }
+
+        .stats-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .stat-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .stat-name {
+            width: 80px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .stat-bar {
+            flex: 1;
+            height: 10px;
+            background: #2a2a3a;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .stat-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 1s ease-out;
+        }
+
+        .stat-fill.hp { background: linear-gradient(90deg, #51cf66, #69db7c); width: 65%; }
+        .stat-fill.attack { background: linear-gradient(90deg, #ff6b6b, #ff8e8e); width: 80%; }
+        .stat-fill.defense { background: linear-gradient(90deg, #4dabf7, #74c0fc); width: 70%; }
+        .stat-fill.speed { background: linear-gradient(90deg, #fcd616, #ffd43b); width: 90%; }
+
+        .stat-value {
+            width: 40px;
+            text-align: right;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* Stats Section */
+        .stats-section {
+            padding: 6rem 5%;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stats-grid {
+            display: flex;
+            justify-content: center;
+            gap: 4rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--primary-yellow);
+            text-shadow: 0 0 30px var(--glow-yellow);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            padding: 8rem 5%;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-box {
+            max-width: 600px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, var(--bg-card), #1a1a2a);
+            padding: 4rem;
+            border-radius: 30px;
+            border: 1px solid #2a2a3a;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-box::before {
+            content: '⚡';
+            position: absolute;
+            top: -20px;
+            left: -20px;
+            font-size: 10rem;
+            opacity: 0.1;
+            animation: float 5s ease-in-out infinite;
+        }
+
+        .cta-box h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .cta-box p {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .cta-form {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .cta-form input {
+            padding: 1rem 1.5rem;
+            border-radius: 50px;
+            border: 2px solid #2a2a3a;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            font-size: 1rem;
+            min-width: 250px;
+            transition: border-color 0.3s;
+        }
+
+        .cta-form input:focus {
+            outline: none;
+            border-color: var(--primary-yellow);
+        }
+
+        .cta-form button {
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            border: none;
+            background: linear-gradient(135deg, var(--secondary-fire), #ff8e8e);
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .cta-form button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px var(--glow-red);
+        }
+
+        /* Footer */
+        footer {
+            padding: 3rem 5%;
+            text-align: center;
+            border-top: 1px solid #2a2a3a;
+            position: relative;
+            z-index: 1;
+        }
+
+        footer p {
+            color: var(--text-secondary);
+        }
+
+        footer span {
+            color: var(--secondary-fire);
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .pokemon-card {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .pokemon-types {
+                justify-content: center;
+            }
+
+            .stats-container {
+                align-items: center;
+            }
+
+            .stat-row {
+                width: 100%;
+            }
+
+            .stats-grid {
+                gap: 2rem;
+            }
+
+            .stat-number {
+                font-size: 2rem;
+            }
+        }
+
+        /* Animations on scroll */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Pokéballs Background -->
+    <div class="pokeball-bg">
+        <div class="pokeball" style="top: 10%; left: 10%; animation-delay: 0s;"></div>
+        <div class="pokeball" style="top: 20%; left: 80%; animation-delay: -3s;"></div>
+        <div class="pokeball" style="top: 60%; left: 15%; animation-delay: -6s;"></div>
+        <div class="pokeball" style="top: 80%; left: 70%; animation-delay: -9s;"></div>
+        <div class="pokeball" style="top: 40%; left: 90%; animation-delay: -12s;"></div>
+        <div class="pokeball" style="top: 70%; left: 40%; animation-delay: -15s;"></div>
+        <div class="pokeball" style="top: 30%; left: 50%; animation-delay: -18s;"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav>
+        <a href="#" class="logo">
+            <div class="pokeball-logo"></div>
+            POKÉDEX
+        </a>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#pokedex">Pokédex</a></li>
+            <li><a href="#about">About</a></li>
+        </ul>
+        <a href="#cta" class="nav-cta">Start Exploring</a>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <h1>POKÉDEX</h1>
+            <p>Your Journey Begins Here. Discover, Collect, Conquer. The ultimate Pokémon experience awaits.</p>
+            <div class="hero-buttons">
+                <a href="#pokedex" class="btn-primary">Enter the Pokédex</a>
+                <a href="#features" class="btn-secondary">Learn More</a>
+            </div>
+        </div>
+        <div class="scroll-indicator">
+            <span></span>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <h2 class="section-title">Choose Your <span>Power</span></h2>
+        <div class="features-grid">
+            <div class="feature-card electric fade-in">
+                <span class="feature-icon">⚡</span>
+                <h3>Lightning Search</h3>
+                <p>Find any Pokémon instantly with our powerful search engine. Search by name, type, or ability in milliseconds.</p>
+            </div>
+            <div class="feature-card fire fade-in">
+                <span class="feature-icon">🔥</span>
+                <h3>Team Builder</h3>
+                <p>Create your ultimate team and dominate battles. Analyze type matchups and build the perfect lineup.</p>
+            </div>
+            <div class="feature-card water fade-in">
+                <span class="feature-icon">💧</span>
+                <h3>Progress Tracker</h3>
+                <p>Track your collection and achievements. See your growth as a Trainer with detailed statistics.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pokédex Section -->
+    <section class="pokedex-section" id="pokedex">
+        <h2 class="section-title">Featured <span>Pokémon</span></h2>
+        <div class="pokedex-container">
+            <div class="pokemon-card fade-in">
+                <div class="pokemon-image">
+                    <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png" alt="Pikachu">
+                    <p class="pokemon-number">#025</p>
+                </div>
+                <div class="pokemon-info">
+                    <h3 class="pokemon-name">Pikachu</h3>
+                    <div class="pokemon-types">
+                        <span class="type-badge type-electric">Electric</span>
+                    </div>
+                    <div class="stats-container">
+                        <div class="stat-row">
+                            <span class="stat-name">HP</span>
+                            <div class="stat-bar">
+                                <div class="stat-fill hp"></div>
+                            </div>
+                            <span class="stat-value">65</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-name">Attack</span>
+                            <div class="stat-bar">
+                                <div class="stat-fill attack"></div>
+                            </div>
+                            <span class="stat-value">80</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-name">Defense</span>
+                            <div class="stat-bar">
+                                <div class="stat-fill defense"></div>
+                            </div>
+                            <span class="stat-value">70</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-name">Speed</span>
+                            <div class="stat-bar">
+                                <div class="stat-fill speed"></div>
+                            </div>
+                            <span class="stat-value">90</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section">
+        <div class="stats-grid">
+            <div class="stat-item fade-in">
+                <div class="stat-number">150+</div>
+                <div class="stat-label">Pokémon Available</div>
+            </div>
+            <div class="stat-item fade-in">
+                <div class="stat-number">10K+</div>
+                <div class="stat-label">Teams Created</div>
+            </div>
+            <div class="stat-item fade-in">
+                <div class="stat-number">1M+</div>
+                <div class="stat-label">Searches</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section" id="cta">
+        <div class="cta-box fade-in">
+            <h2>Begin Your Journey</h2>
+            <p>Join thousands of trainers. Sign up now and start your adventure!</p>
+            <form class="cta-form" onsubmit="event.preventDefault(); alert('Welcome to the Pokémon journey!');">
+                <input type="email" placeholder="Enter your email" required>
+                <button type="submit">Join Now</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>Made with <span>❤️</span> for Pokémon Fans Worldwide</p>
+    </footer>
+
+    <script>
+        // Scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Smooth scroll for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add floating animation to CTA box emoji
+        const ctaEmoji = document.querySelector('.cta-box::before');
+        console.log('Pokédex loaded! ⚡');
+    </script>
+</body>
+</html>
